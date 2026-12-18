@@ -1,12 +1,29 @@
-# QA Admin Portal Automation (API + UI)
+# QA Admin Portal: Full-Stack TypeScript App (React + Fastify + PostgreSQL)
 
 [![ci](https://github.com/binfengke/qa-admin-portal-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/binfengke/qa-admin-portal-automation/actions/workflows/ci.yml)
 
-Reference app + automation sample for QA / QA Automation roles.
+A small but complete admin portal, built end to end: a React front end, a Fastify + Prisma API on PostgreSQL, cookie-based JWT auth with role-based access, and a Docker Compose stack that runs the whole thing with one command. It also carries the tests a production team would expect (unit, integration, contract, end-to-end, accessibility and load), wired into CI.
 
-This repo is intentionally **small but realistic**: an Admin Portal (web + API + DB) with **cookie auth + RBAC** and a Playwright suite that runs **API tests + UI tests** in a single runner.
+## Full stack at a glance
 
-## Portfolio Highlights
+| Layer | What is in it |
+| --- | --- |
+| Front end (`apps/web`) | React 19, Vite 6, React Router 7. Login, Users and Projects pages; an `AuthContext` holds the session; a typed API client (`src/api`); admin-only actions are hidden from viewers. |
+| API (`apps/api`) | Fastify 5 with zod-validated input. Users and projects CRUD with search, paging and sorting; `requireAuth` and `requireRole("admin")` guards; one shared error format. |
+| Auth | JWT in an `httpOnly`, `SameSite=Lax` cookie; bcrypt password hashes; seeded admin and viewer accounts. |
+| Data | PostgreSQL through Prisma 6 (`User`, `Project`), with versioned migrations. |
+| Contract | OpenAPI file in `contracts/`, checked against the running API in integration tests. |
+| Delivery | Docker Compose: Postgres, the API, and Nginx serving the built web app and proxying `/api`. GitHub Actions runs the tests, starts the stack and posts a release report on each PR. |
+
+## Try it
+
+```bash
+docker compose up -d --build
+```
+
+Open `http://localhost:8080` and sign in as `admin@example.com` / `admin123` (full access) or `viewer@example.com` / `viewer123` (read only) to see role-based access in the UI and the API.
+
+## Quality built in
 
 - Contract testing: explicit OpenAPI contract artifact + provider verification in Vitest for key endpoints
 - Layered test strategy: unit tests, API integration tests, provider contract verification, DB validation, Playwright smoke, accessibility smoke, and performance sample
